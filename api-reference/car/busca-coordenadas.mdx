@@ -1,13 +1,14 @@
 ---
 title: "Busca CAR por Coordenadas"
 api: "GET /car/search/coordinates"
-description: "Busca o CAR que contem a coordenada informada (latitude/longitude)"
+description: "Localiza os CARs que contêm o ponto e informa quantos titulares foram identificados em cada imóvel."
 ---
 
-## Descricao
+## Consulta
 
-A partir de uma coordenada geografica (latitude e longitude), identifica o CAR cujo poligono contem o ponto.
-Se mais de um CAR contiver o ponto, retorna o de menor area (mais especifico).
+A busca considera os imóveis cujo polígono contém o ponto em seu interior. Por padrão, `data.car` traz o imóvel de menor área cadastrada. Com `include=all`, `data.cars` traz todos os imóveis encontrados, por área crescente e, em caso de empate, por código do CAR.
+
+A API responde com HTTP 404 quando o ponto fica fora de todos os polígonos ou apenas na borda deles.
 
 <ParamField query="latitude" type="number" required>
   Latitude do ponto (-90 a 90). Exemplo: `-23.5505`
@@ -17,12 +18,16 @@ Se mais de um CAR contiver o ponto, retorna o de menor area (mais especifico).
   Longitude do ponto (-180 a 180). Exemplo: `-46.6333`
 </ParamField>
 
-## Response
+<ParamField query="include" type="string">
+  Use `all` para receber a lista completa de CARs no ponto. O parâmetro é opcional. Outros valores retornam HTTP 422.
+</ParamField>
+
+## Resposta
 
 <ResponseField name="data" type="object">
   <Expandable title="data">
     <ResponseField name="car" type="object">
-      Dados do CAR encontrado.
+      Imóvel selecionado quando a consulta é feita sem `include`.
 
       <Expandable title="car">
         <ResponseField name="codigo" type="string">
@@ -43,6 +48,10 @@ Se mais de um CAR contiver o ponto, retorna o de menor area (mais especifico).
 
         <ResponseField name="modulos_fiscais" type="number">
           Quantidade de modulos fiscais.
+        </ResponseField>
+
+        <ResponseField name="total_titulares" type="integer">
+          Quantidade de titulares identificados na base cadastral local para este CAR, considerando cada combinação distinta de nome e documento. O valor é `0` quando a base não identifica titulares.
         </ResponseField>
 
         <ResponseField name="status" type="string">
@@ -72,6 +81,10 @@ Se mais de um CAR contiver o ponto, retorna o de menor area (mais especifico).
       </Expandable>
     </ResponseField>
 
+    <ResponseField name="cars" type="array">
+      Retornado com `include=all`, inclusive quando há um único resultado. Cada item tem os mesmos campos descritos em `car`, incluindo `total_titulares`.
+    </ResponseField>
+
     <ResponseField name="query" type="object">
       Coordenadas da consulta.
     </ResponseField>
@@ -80,7 +93,7 @@ Se mais de um CAR contiver o ponto, retorna o de menor area (mais especifico).
 
 <RequestExample>
 ```bash cURL
-curl -X GET "https://data.dadosfazenda.com.br/car/search/coordinates?latitude=-15.7935&longitude=-47.8828" \
+curl -X GET "https://data.dadosfazenda.com.br/car/search/coordinates?latitude=-15.7935&longitude=-47.8828&include=all" \
   -H "Authorization: Bearer SEU_TOKEN_API"
 ```
 
@@ -93,12 +106,12 @@ response = httpx.get(
     headers={"Authorization": "Bearer SEU_TOKEN"}
 )
 car = response.json()["data"]["car"]
-print(f"CAR: {car['codigo']} - {car['municipio']}/{car['estado']}")
+print(car["codigo"], car["total_titulares"])
 ```
 </RequestExample>
 
 <ResponseExample>
-```json 200 - Sucesso
+```json 200 - Padrão
 {
   "success": true,
   "message": "CAR encontrado na coordenada",
@@ -109,6 +122,7 @@ print(f"CAR: {car['codigo']} - {car['municipio']}/{car['estado']}")
       "estado": "DF",
       "area_ha": 245.67,
       "modulos_fiscais": 49.13,
+      "total_titulares": 2,
       "status": "AT",
       "tipo": "IRU",
       "condicao": "Analisado",
@@ -116,7 +130,7 @@ print(f"CAR: {car['codigo']} - {car['municipio']}/{car['estado']}")
         "latitude": -15.7935,
         "longitude": -47.8828
       },
-      "geometry": { "type": "Polygon", "coordinates": [[[-47.93, -15.78], [-47.92, -15.78], [-47.92, -15.79], [-47.93, -15.79], [-47.93, -15.78]]] }
+      "geometry": { "type": "Polygon", "coordinates": [[[-47.89, -15.80], [-47.8756, -15.80], [-47.8756, -15.787], [-47.89, -15.787], [-47.89, -15.80]]] }
     },
     "query": {
       "latitude": -15.7935,
@@ -126,10 +140,34 @@ print(f"CAR: {car['codigo']} - {car['municipio']}/{car['estado']}")
 }
 ```
 
-```json 404 - Nao encontrado
+```json 200 - include=all (campos selecionados)
+{
+  "data": {
+    "cars": [
+      {
+        "codigo": "DF-5300108-A1B2C3D4E5F6A7B8C9D0E1F2A3B4C5D6",
+        "area_ha": 245.67,
+        "total_titulares": 2
+      },
+      {
+        "codigo": "DF-5300108-102030405060708090A0B0C0D0E0F001",
+        "area_ha": 812.4,
+        "total_titulares": 0
+      }
+    ],
+    "query": {
+      "latitude": -15.7935,
+      "longitude": -47.8828
+    }
+  }
+}
+```
+
+```json 404 - Nenhum CAR encontrado
 {
   "success": false,
-  "message": "Nenhum CAR encontrado na coordenada (-15.7935, -47.8828)"
+  "message": "Nenhum CAR encontrado na coordenada (0.0, 0.0)",
+  "data": null
 }
 ```
 </ResponseExample>
