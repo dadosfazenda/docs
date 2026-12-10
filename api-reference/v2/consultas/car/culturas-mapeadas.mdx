@@ -1,7 +1,7 @@
 ---
 title: "Culturas mapeadas por CAR"
 api: "GET /v2/car/{codigo_car}/culturas_mapeadas"
-description: "Consulte a área em hectares de cada cultura mapeada dentro do CAR, na primeira e na segunda safra de 2024 e 2025."
+description: "Consulte a área em hectares de cada cultura mapeada dentro do CAR, na primeira e na segunda safra de 2024 e 2025. Consulte também o cacau sombreado mapeado em 2019 no sul da Bahia."
 ---
 
 <ParamField path="codigo_car" type="string" required>
@@ -19,7 +19,7 @@ curl --get "https://data.dadosfazenda.com.br/v2/car/${CODIGO_CAR}/culturas_mapea
 
 ## Como interpretar as safras
 
-Cada consulta retorna quatro registros em `data.safras`, um por ano e safra. A área corresponde à parte de cada classe do MapBiomas dentro do perímetro do CAR. Um hectare plantado com soja na primeira safra e milho na segunda aparece nas duas. Somar as safras mede a área cultivada ao longo dos ciclos e pode superar a área física do imóvel.
+Cada consulta retorna quatro registros em `data.safras`, um por ano e safra. Os hectares de cada cultura são calculados dentro do perímetro do CAR. Um hectare plantado com soja na primeira safra e milho na segunda aparece nas duas. Somar as safras mede a área cultivada ao longo dos ciclos e pode superar a área física do imóvel.
 
 | Safra | Culturas identificáveis |
 | --- | --- |
@@ -27,11 +27,35 @@ Cada consulta retorna quatro registros em `data.safras`, um por ano e safra. A �
 | Segunda, 2024 | A base disponível cobre milho. O resultado parcial não permite concluir se havia algodão ou outras culturas no imóvel. |
 | Segunda, 2025 | Milho, algodão e outras culturas de segunda safra. |
 
-O mapeamento de segunda safra cobre BA, GO, MA, MG, MS, MT, PI, PR, SP e TO. Consulte `classes_disponiveis` para saber quais culturas a fonte identifica naquele recorte. [Produto de segunda safra do MapBiomas](https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/agricultura/uso-agricola-2a-safra/)
+O mapeamento de segunda safra cobre BA, GO, MA, MG, MS, MT, PI, PR, SP e TO. Consulte `classes_disponiveis` para saber quais culturas podem ser identificadas naquele recorte.
 
-## Campos da resposta
+## Cacau sombreado no sul da Bahia
 
-`data.codigo_car` identifica o imóvel. `data.fonte` e `data.colecao` indicam a fonte e a coleção de referência. Cada item de `data.safras` tem os campos abaixo.
+O levantamento de 2019 abrange 83 municípios. Quando o perímetro do CAR cruza uma área mapeada de cacau sombreado, `data.culturas_perenes` traz a classe, o nome da cultura, o ano e a área da interseção em hectares. Essa área é independente dos totais de primeira e segunda safra. O resultado descreve o cultivo observado em 2019.
+
+Em um imóvel de Ilhéus (BA), a interseção retornou aproximadamente 16,97 ha. Estes são os campos de `data` relativos ao cacau nesse exemplo.
+
+```json
+{
+  "culturas_perenes": [
+    {"classe": 2, "nome": "Cacau sombreado", "ano": 2019, "area_ha": 16.97326357}
+  ],
+  "cobertura_cacau_2019": "completa"
+}
+```
+
+Use `data.cobertura_cacau_2019` para interpretar uma lista vazia ou um resultado parcial.
+
+| Cobertura | Leitura |
+| --- | --- |
+| `completa` | Todo o perímetro foi observado. Uma lista vazia indica que o levantamento não identificou cacau sombreado no imóvel. |
+| `parcial` | Apenas parte do perímetro foi observada. Os hectares retornados se referem a essa parte. |
+| `fora_de_cobertura` | O imóvel fica fora da área observada. |
+| `indisponivel` | A consulta ao levantamento não pôde ser concluída. |
+
+## Campos das safras
+
+`data.codigo_car` identifica o imóvel. Cada item de `data.safras` tem os campos abaixo.
 
 | Campo | Significado |
 | --- | --- |
