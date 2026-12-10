@@ -84,6 +84,7 @@
               {
                 "group": "Safras e ZARC",
                 "pages": [
+                  "api-reference/v2/consultas/car/culturas-mapeadas",
                   "api-reference/v2/consultas/conab/safras-por-car",
                   "api-reference/v2/consultas/zarc/culturas-por-car",
                   "api-reference/v2/consultas/zarc/tabua-por-car"

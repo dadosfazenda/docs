@@ -1,0 +1,83 @@
+---
+title: "Culturas mapeadas por CAR"
+api: "GET /v2/car/{codigo_car}/culturas_mapeadas"
+description: "Consulte a área em hectares de cada cultura mapeada dentro do CAR, na primeira e na segunda safra de 2024 e 2025."
+---
+
+<ParamField path="codigo_car" type="string" required>
+  Código do Cadastro Ambiental Rural do imóvel, no formato UF, código municipal de sete dígitos e identificador hexadecimal de 32 caracteres, separados por hífens.
+</ParamField>
+
+Use a chave da API comercial no cabeçalho `Authorization: Bearer`. A rota também atende em `GET /car/{codigo_car}/culturas_mapeadas`.
+
+<RequestExample>
+```bash cURL
+curl --get "https://data.dadosfazenda.com.br/v2/car/${CODIGO_CAR}/culturas_mapeadas" \
+  --header "Authorization: Bearer ${DADOS_FAZENDA_API_KEY}"
+```
+</RequestExample>
+
+## Como interpretar as safras
+
+Cada consulta retorna quatro registros em `data.safras`, um por ano e safra. A área corresponde à parte de cada classe do MapBiomas dentro do perímetro do CAR. Um hectare plantado com soja na primeira safra e milho na segunda aparece nas duas. Somar as safras mede a área cultivada ao longo dos ciclos e pode superar a área física do imóvel.
+
+| Safra | Culturas identificáveis |
+| --- | --- |
+| Primeira, 2024 e 2025 | Soja, arroz, algodão e outras lavouras temporárias. A referência é a classificação anual de cobertura da terra. |
+| Segunda, 2024 | A base disponível cobre milho. O resultado parcial não permite concluir se havia algodão ou outras culturas no imóvel. |
+| Segunda, 2025 | Milho, algodão e outras culturas de segunda safra. |
+
+O mapeamento de segunda safra cobre BA, GO, MA, MG, MS, MT, PI, PR, SP e TO. Consulte `classes_disponiveis` para saber quais culturas a fonte identifica naquele recorte. [Produto de segunda safra do MapBiomas](https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/agricultura/uso-agricola-2a-safra/)
+
+## Campos da resposta
+
+`data.codigo_car` identifica o imóvel. `data.fonte` e `data.colecao` indicam a fonte e a coleção de referência. Cada item de `data.safras` tem os campos abaixo.
+
+| Campo | Significado |
+| --- | --- |
+| `ano`, `safra` | Ano de referência e ciclo, `primeira` ou `segunda`. |
+| `culturas` | Classes encontradas com área positiva. Cada item contém `classe`, `nome` e `area_ha`. |
+| `area_mapeada_ha` | Total em hectares das culturas identificadas naquele ciclo. |
+| `cobertura_do_produto` | `completa` ou `parcial`, conforme a disponibilidade das classes do produto. |
+| `classes_disponiveis` | Classes que podem ser identificadas, com o código `classe` e o `nome` de cada uma. |
+| `situacao` | Resultado da consulta para o imóvel naquele ano e safra, conforme a tabela abaixo. |
+
+| Situação | Interpretação de `area_mapeada_ha` |
+| --- | --- |
+| `com_culturas` | Área das culturas encontradas no imóvel. |
+| `sem_culturas_mapeadas` | Há observação válida, com zero hectares das classes pesquisadas. |
+| `sem_dados` | A fonte não permitiu medir as culturas nesse recorte. A área é `null`. |
+| `fora_de_cobertura` | O imóvel está fora da abrangência geográfica do produto. A área é `null`. |
+
+## Exemplo de leitura
+
+Neste registro de segunda safra em 2025, 242,91 ha de milho e 3,07 ha de algodão somam 245,98 ha mapeados. O trecho abaixo é um item de `data.safras`.
+
+```json
+{
+  "ano": 2025,
+  "safra": "segunda",
+  "situacao": "com_culturas",
+  "cobertura_do_produto": "completa",
+  "classes_disponiveis": [
+    {"classe": 1, "nome": "Milho"},
+    {"classe": 41, "nome": "Outras culturas de segunda safra"},
+    {"classe": 62, "nome": "Algodão"}
+  ],
+  "area_mapeada_ha": 245.981532,
+  "culturas": [
+    {"classe": 1, "nome": "Milho", "area_ha": 242.91242},
+    {"classe": 62, "nome": "Algodão", "area_ha": 3.069112}
+  ]
+}
+```
+
+## Respostas HTTP
+
+| Código | Quando ocorre |
+| --- | --- |
+| `200` | CAR encontrado, inclusive quando uma das safras está fora de cobertura ou sem dados. |
+| `401` ou `403` | Credencial ausente, inválida ou sem acesso à consulta. |
+| `404` | Código com formato válido, mas o CAR não foi encontrado. |
+| `422` | Formato de código CAR inválido. |
+| `503` | Falha temporária ao processar o perímetro ou consultar a fonte. |
