@@ -27,18 +27,18 @@ Cada consulta retorna quatro registros em `data.safras`, um por ano e safra. Os 
 | Segunda, 2024 | A base disponível cobre milho. O resultado parcial não permite concluir se havia algodão ou outras culturas no imóvel. |
 | Segunda, 2025 | Milho, algodão e outras culturas de segunda safra. |
 
-O mapeamento de segunda safra cobre BA, GO, MA, MG, MS, MT, PI, PR, SP e TO. Consulte `classes_disponiveis` para saber quais culturas podem ser identificadas naquele recorte.
+O mapeamento de segunda safra cobre BA, GO, MA, MG, MS, MT, PI, PR, SP e TO.
 
 ## Cacau sombreado no sul da Bahia
 
-O levantamento de 2019 abrange 83 municípios. Quando o perímetro do CAR cruza uma área mapeada de cacau sombreado, `data.culturas_perenes` traz a classe, o nome da cultura, o ano e a área da interseção em hectares. Essa área é independente dos totais de primeira e segunda safra. O resultado descreve o cultivo observado em 2019.
+O levantamento de 2019 abrange 83 municípios. Quando o perímetro do CAR cruza uma área mapeada de cacau sombreado, `data.culturas_perenes` traz o nome da cultura, o ano e a área da interseção em hectares. Essa área é independente dos totais de primeira e segunda safra. O resultado descreve o cultivo observado em 2019.
 
 Em um imóvel de Ilhéus (BA), a interseção retornou aproximadamente 16,97 ha. Estes são os campos de `data` relativos ao cacau nesse exemplo.
 
 ```json
 {
   "culturas_perenes": [
-    {"classe": 2, "nome": "Cacau sombreado", "ano": 2019, "area_ha": 16.97326357}
+    {"nome": "Cacau sombreado", "ano": 2019, "area_ha": 16.97326357}
   ],
   "cobertura_cacau_2019": "completa"
 }
@@ -60,16 +60,14 @@ Use `data.cobertura_cacau_2019` para interpretar uma lista vazia ou um resultado
 | Campo | Significado |
 | --- | --- |
 | `ano`, `safra` | Ano de referência e ciclo, `primeira` ou `segunda`. |
-| `culturas` | Classes encontradas com área positiva. Cada item contém `classe`, `nome` e `area_ha`. |
+| `culturas` | Culturas encontradas com área positiva. Cada item contém `nome` e `area_ha`. |
 | `area_mapeada_ha` | Total em hectares das culturas identificadas naquele ciclo. |
-| `cobertura_do_produto` | `completa` ou `parcial`, conforme a disponibilidade das classes do produto. |
-| `classes_disponiveis` | Classes que podem ser identificadas, com o código `classe` e o `nome` de cada uma. |
 | `situacao` | Resultado da consulta para o imóvel naquele ano e safra, conforme a tabela abaixo. |
 
 | Situação | Interpretação de `area_mapeada_ha` |
 | --- | --- |
 | `com_culturas` | Área das culturas encontradas no imóvel. |
-| `sem_culturas_mapeadas` | Há observação válida, com zero hectares das classes pesquisadas. |
+| `sem_culturas_mapeadas` | Há observação válida, com zero hectares das culturas pesquisadas. |
 | `sem_dados` | A fonte não permitiu medir as culturas nesse recorte. A área é `null`. |
 | `fora_de_cobertura` | O imóvel está fora da abrangência geográfica do produto. A área é `null`. |
 
@@ -82,16 +80,10 @@ Neste registro de segunda safra em 2025, 242,91 ha de milho e 3,07 ha de algodã
   "ano": 2025,
   "safra": "segunda",
   "situacao": "com_culturas",
-  "cobertura_do_produto": "completa",
-  "classes_disponiveis": [
-    {"classe": 1, "nome": "Milho"},
-    {"classe": 41, "nome": "Outras culturas de segunda safra"},
-    {"classe": 62, "nome": "Algodão"}
-  ],
   "area_mapeada_ha": 245.981532,
   "culturas": [
-    {"classe": 1, "nome": "Milho", "area_ha": 242.91242},
-    {"classe": 62, "nome": "Algodão", "area_ha": 3.069112}
+    {"nome": "Milho", "area_ha": 242.91242},
+    {"nome": "Algodão", "area_ha": 3.069112}
   ]
 }
 ```
