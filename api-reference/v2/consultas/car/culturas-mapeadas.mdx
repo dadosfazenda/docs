@@ -1,7 +1,7 @@
 ---
 title: "Culturas mapeadas por CAR"
 api: "GET /v2/car/{codigo_car}/culturas_mapeadas"
-description: "Consulte os hectares por cultura no CAR de 1985 a 2025, a segunda safra desde 2000 e o levantamento de cacau sombreado de 2019 no sul da Bahia."
+description: "Consulte os hectares por cultura no CAR na primeira e na segunda safra de 2018 a 2025 e o levantamento de cacau sombreado de 2019 no sul da Bahia."
 ---
 
 <ParamField path="codigo_car" type="string" required>
@@ -19,18 +19,18 @@ curl --get "https://data.dadosfazenda.com.br/v2/car/${CODIGO_CAR}/culturas_mapea
 
 ## Como interpretar as safras
 
-Cada consulta retorna 67 registros em `data.safras`, em ordem de ano e safra. A primeira safra tem 41 registros, de 1985 a 2025. A segunda tem 26, de 2000 a 2025. Os hectares são calculados dentro do perímetro do CAR. Um hectare com soja na primeira safra e milho na segunda pode aparecer nas duas.
+Cada consulta retorna 16 registros em `data.safras`, dois por ano de 2018 a 2025, em ordem de primeira e segunda safra. Os hectares são calculados dentro do perímetro do CAR. Um hectare com soja na primeira safra e milho na segunda pode aparecer nas duas.
 
 | Safra | Culturas identificáveis |
 | --- | --- |
-| Primeira, 1985 a 2025 | Soja, arroz, algodão e outras lavouras temporárias. A referência é a classificação anual da cobertura da terra. |
-| Segunda, 2000 a 2025 | Milho, algodão e outras culturas de segunda safra, conforme a cobertura do mapeamento. |
+| Primeira, 2018 a 2025 | Soja, arroz, algodão e outras lavouras temporárias. A referência é a classificação anual da cobertura da terra. |
+| Segunda, 2018 a 2025 | Milho, algodão e outras culturas de segunda safra, conforme a cobertura do mapeamento. |
 
 O mapeamento de segunda safra cobre BA, GO, MA, MG, MS, MT, PI, PR, SP e TO.
 
 ## Uso agrícola anual
 
-`data.uso_agricola_anual` traz um item por ano de 1985 a 2025, com `ano`, `situacao`, `area_mapeada_ha` e `culturas`. Além das temporárias usadas como referência da primeira safra, a legenda distingue cana-de-açúcar, café, citros, dendê e outras lavouras perenes. Uma espécie agrupada em “outras” aparece com o nome da categoria. As áreas de primeira safra já estão incluídas no uso agrícola anual.
+`data.uso_agricola_anual` traz um item por ano de 2018 a 2025, com `ano`, `situacao`, `area_mapeada_ha` e `culturas`. Além das temporárias usadas como referência da primeira safra, a legenda distingue cana-de-açúcar, café, citros, dendê e outras lavouras perenes. Uma espécie agrupada em “outras” aparece com o nome da categoria. As áreas de primeira safra já estão incluídas no uso agrícola anual.
 
 ## Cacau sombreado no sul da Bahia
 
